@@ -1,0 +1,72 @@
+{
+  "Quickstart.md": {
+    "title": "Ruby Quickstart",
+    "slug": "ruby-quickstart",
+    "category_uri": "quickstarts",
+    "position": 4,
+    "excerpt": "Get running with the Ruby SDK in 5 minutes"
+  },
+  "Installation.md": {
+    "title": "Installation",
+    "slug": "ruby-installation",
+    "category_uri": "sdk-ruby",
+    "position": 1,
+    "excerpt": "Add the convert_sdk gem via Bundler or gem install (Ruby 3.1+, zero runtime deps)"
+  },
+  "Initialization.md": {
+    "title": "Initialization",
+    "slug": "ruby-initialization",
+    "category_uri": "sdk-ruby",
+    "position": 2,
+    "excerpt": "ConvertSdk.create factory, fetch vs direct-data mode, the ready event"
+  },
+  "Configuration.md": {
+    "title": "Configuration Options",
+    "slug": "ruby-configuration",
+    "category_uri": "sdk-ruby",
+    "position": 3,
+    "excerpt": "Full SDK config reference incl. tracking, batching, intervals, RedisStore"
+  },
+  "ReturnTypes.md": {
+    "title": "Return Types & Sentinels",
+    "slug": "ruby-return-types",
+    "category_uri": "sdk-ruby",
+    "position": 4,
+    "excerpt": "Frozen BucketedVariation/BucketedFeature, the sentinel contract, enums"
+  },
+  "CodeExamples.md": {
+    "title": "Code Examples",
+    "slug": "ruby-code-examples",
+    "category_uri": "sdk-ruby",
+    "position": 5,
+    "excerpt": "Complete Ruby examples for all SDK methods"
+  },
+  "ForkSafety.md": {
+    "title": "Fork Safety & Runtime Recipes",
+    "slug": "ruby-fork-safety",
+    "category_uri": "sdk-ruby",
+    "position": 6,
+    "excerpt": "Zero-config fork survival and per-runtime wiring (Puma, Unicorn, Passenger, Sidekiq, Lambda, CLI)"
+  },
+  "TrackingControl.md": {
+    "title": "Tracking Control",
+    "slug": "ruby-tracking-control",
+    "category_uri": "sdk-ruby",
+    "position": 7,
+    "excerpt": "Consent: global tracking switch and per-call enable_tracking override"
+  },
+  "Testing.md": {
+    "title": "Testing",
+    "slug": "ruby-testing",
+    "category_uri": "sdk-ruby",
+    "position": 8,
+    "excerpt": "RSpec, cross-SDK parity, RBS/Steep, coverage gates, the fork-safety smoke"
+  },
+  "Changelog.md": {
+    "title": "Changelog",
+    "slug": "ruby-changelog",
+    "category_uri": "sdk-ruby",
+    "position": 9,
+    "excerpt": "Release history"
+  }
+}
