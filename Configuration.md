@@ -70,8 +70,17 @@ The `redis` gem is **your** dependency — it is never a runtime dependency of `
 
 > **Cross-process merge caveat:** visitor-data merges are a read-modify-write. In-process that sequence is atomic under the store manager's mutex; across processes sharing one Redis there is no such lock — concurrent writers race and the last write wins (this matches the JS SDK contract; the SDK does not use Lua scripts or `WATCH`/`MULTI`).
 
+## Config-response shape and drift control
+
+The SDK uses **hand-written plain-hash readers** (`experiences`, `features`, `goal_by_key`, …) that access the config response's string-keyed frozen snapshot directly. There is no OpenAPI code generation at runtime — all readers are hand-written and RBS-typed.
+
+**Build-time drift detection** is provided by a generated compile-time-only RBS file (`sig/convert_sdk/config/generated/types.rbs`). When the backend serving spec changes, the backend workflow regenerates this file and opens a PR into ruby-sdk. The `steep check` CI job then type-checks the contract probe (`steep/config_contract_probe.rb`), which asserts every field the SDK depends on. If a field is removed from the generated RBS, `steep check` fails on the exact probe line — blocking the backend PR before merge.
+
+This gate is CRuby-only (the `rbs` C-extension cannot build on JRuby) and fires only when the spec changes. For reality-drift-without-spec-change and JRuby runtime verification, the `staging.yml` suite (daily + dispatch) is the backstop. See [Testing](https://github.com/convertcom/ruby-sdk/wiki/Testing) for details on both gates.
+
 ## Next steps
 
 - [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization) — `ConvertSdk.create`, the `sink:`/`store:`/`clock:` seams
 - [Return Types & Sentinels](https://github.com/convertcom/ruby-sdk/wiki/ReturnTypes) — `LogLevel` and the other enums
 - [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl) — the `tracking` switch in depth
+- [Testing](https://github.com/convertcom/ruby-sdk/wiki/Testing) — drift-control gates, direct-data mode, capturing sinks

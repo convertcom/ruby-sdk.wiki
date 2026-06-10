@@ -88,6 +88,34 @@ expect(sink.messages).to include(a_string_matching(/installed direct data config
 
 Passing `sink:` at `create` time captures the **construction-time** lines too. See [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization) and the [TRACE logging](https://github.com/convertcom/ruby-sdk/wiki/ForkSafety) section.
 
+## Config-spec drift control
+
+The SDK uses two orthogonal gates to detect drift between the backend serving OpenAPI spec and the SDK's field expectations. Neither gate subsumes the other; both are required.
+
+### Build-time gate (CRuby only — fires on spec changes)
+
+When the backend serving spec changes, the backend workflow regenerates `sig/convert_sdk/config/generated/types.rbs` (compile-time-only RBS type aliases, erased at runtime — never required by the SDK) and opens a PR into ruby-sdk. The existing `steep check` CI job then type-checks `steep/config_contract_probe.rb` — a CI-only file that passes hash literals with every SDK-depended field to typed helper methods declared in `sig/convert_sdk/config/probe_helpers.rbs`.
+
+When the regenerated RBS removes or renames a field the probe includes, Steep raises `Ruby::ArgumentTypeMismatch` (error level) on the exact probe line, and `steep check` exits non-zero — **blocking the backend-opened PR pre-merge**.
+
+What the build-time gate catches: a field the SDK declares a dependency on is removed or renamed **in the spec** → RBS regeneration → PR → CI fails instantly.
+
+What the build-time gate is blind to: (a) the spec being wrong vs. reality — if the spec lies, type-checking against it certifies green while reality differs; (b) reality drifting with no spec change — if the platform begins serving a different config shape without a spec PR, the gate is never triggered; (c) JRuby — the gate is CRuby-only (rbs C-ext cannot build on JRuby).
+
+### Staging suite (all engines — catches reality drift)
+
+`staging.yml` runs daily at 06:17 UTC + on manual dispatch. It exercises the SDK against the live platform and is the only gate that catches:
+
+- **Spec-vs-reality drift** — when the spec says one thing and the server sends another.
+- **Reality drifts with no spec change** — the platform can change its config shape without anyone opening a spec PR; the only way to detect this is a scheduled run against the live platform.
+- **JRuby runtime behavior** — the build-time gate is CRuby-only; staging is the only gate that runs the SDK end-to-end on JRuby against real config.
+
+**Do not remove the daily schedule from `staging.yml`** — the schedule exists precisely because there is no spec-change event to hook on for reality-drift detection. A one-time or dispatch-only run would miss the class of drift where the spec is never updated.
+
+### The vendored golden
+
+`spec/fixtures/test-config.json` is a static snapshot of a real config response. It is used by unit and integration specs to exercise the SDK's decision logic without a live fetch. It does NOT auto-update — it is intentionally frozen as a stable reference for deterministic bucketing tests.
+
 ## Tips
 
 - **Use explicit visitor ids** — never rely on a random id in tests; an explicit id makes bucketing assertions stable.
