@@ -17,7 +17,7 @@ This directory is the **published, public wiki** for the Convert Ruby SDK. It co
 
 ## Backend Sync Status
 
-As of this writing the backend sync workflow targets only the JavaScript and PHP SDK wikis; the Ruby wiki is **not yet** in its target matrix. The shared docs in this wiki were copied from a sibling SDK wiki (which is itself synced from the canonical backend source) with their relative links rewritten to this wiki's URLs. When the Ruby wiki is added to the backend sync, those shared docs will be regenerated and overwritten — so continue to treat them as read-only here.
+The backend sync workflow (`sync-to-wikis.yml`) targets the JavaScript, PHP, Android, and Ruby SDK wikis. This Ruby wiki is in its target matrix with `keep_lang: ruby`, so each shared doc here is regenerated from the canonical backend source on every sync and carries Ruby code fences only (foreign-language fences are stripped). Treat every shared doc here as **read-only** — any edit made directly in this wiki is overwritten on the next sync; fix the canonical source in the backend repo (`public/js/tracking/full-stack-docs/`) instead.
 
 ## Writing Rules for Ruby-Specific Docs (Public Audience)
 
