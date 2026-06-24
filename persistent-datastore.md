@@ -6,11 +6,11 @@ A persistent DataStore solves this by saving bucketing decisions to durable stor
 
 Persistence also enables cross-request conversion attribution in PHP. For example, a visitor bucketed on page 1 can have a purchase tracked on page 3 and the SDK will correctly link the conversion to the original variation.
 
-> **Android:** the Android SDK persists sticky bucketing decisions and visitor state automatically in app-private storage (`SharedPreferences` plus on-disk config/event files) — there is no DataStore interface to implement. The rest of this guide applies to the JavaScript and PHP SDKs.
+> **Android:** the Android SDK persists sticky bucketing decisions and visitor state automatically in app-private storage (`SharedPreferences` plus on-disk config/event files) — there is no DataStore interface to implement. The rest of this guide applies to the JavaScript, PHP, and Ruby SDKs.
 
 ## The DataStore Interface
 
-The JavaScript and PHP SDKs expect a DataStore with two methods:
+The JavaScript, PHP, and Ruby SDKs expect a DataStore with two methods:
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
@@ -21,22 +21,30 @@ In the JavaScript SDK, you pass any object implementing these two methods via th
 
 In the PHP SDK, the DataStore defaults to the PSR-16 `CacheInterface` provided via the `cache` option. This cache serves a dual purpose: it stores both the fetched project configuration (with a TTL controlled by `dataRefreshInterval`) and visitor bucketing data. You can optionally pass a separate `dataStore` to decouple visitor data from config caching.
 
+In the Ruby SDK, pass any object responding to `get(key)` / `set(key, value)` via the `store:` seam on `ConvertSdk.create`. The default is an in-process `MemoryStore`; a production-ready `ConvertSdk::Stores::RedisStore` ships in the box for sharing state across a Puma cluster, a Sidekiq fleet, or Lambda invocations.
+
+In the Python SDK, pass any object satisfying the `@runtime_checkable` `DataStore` Protocol via the `data_store` field on `SDKConfig`. The Protocol is slightly richer — **four** duck-typed methods: `get(key)`, `set(key, value, ttl=None)`, `has(key)`, and `delete(key)`. The default is the in-process `InMemoryDataStore`; no Redis store ships in the box, so for sharing state across a gunicorn/uvicorn fleet, Celery workers, or Lambda invocations you supply your own Redis- or DB-backed implementation of the Protocol.
+
 ## Implementing a Custom DataStore
 
-```php PHP
-use ConvertSdk\ConvertSDK;
-use Symfony\Component\Cache\Adapter\RedisAdapter;
-use Symfony\Component\Cache\Psr16Cache;
+```ruby Ruby
+# Any object responding to get(key) and set(key, value) works as a store.
+class CustomDataStore
+  def initialize
+    @data = {}
+  end
 
-// Create a PSR-16 cache backed by Redis
-$redisConnection = RedisAdapter::createConnection('redis://localhost:6379');
-$psr6Cache = new RedisAdapter($redisConnection);
-$cache = new Psr16Cache($psr6Cache);
+  def get(key)
+    @data[key.to_s]
+  end
 
-$sdk = ConvertSDK::create([
-    'sdkKey' => 'your-sdk-key',
-    'cache' => $cache,  // PSR-16 CacheInterface
-]);
+  def set(key, value)
+    raise ArgumentError, "Invalid CustomDataStore key!" if key.nil?
+    @data[key.to_s] = value
+  end
+end
+
+CONVERT_SDK = ConvertSdk.create(sdk_key: "your-sdk-key", store: CustomDataStore.new)
 ```
 
 The JavaScript example above uses an in-memory object for illustration. In production, replace the backing store with Redis, a database, or any persistent layer appropriate for your environment. For Cloudflare Workers, use the `KVDataStore` from `@convertcom/js-sdk-cloudflare`.
@@ -45,31 +53,9 @@ The PHP example uses Symfony's Redis adapter wrapped in a PSR-16 interface. Any 
 
 ### Using Memcached (PHP)
 
-```php PHP
-use Symfony\Component\Cache\Adapter\MemcachedAdapter;
-use Symfony\Component\Cache\Psr16Cache;
-
-$memcached = MemcachedAdapter::createConnection('memcached://localhost:11211');
-$psr6Cache = new MemcachedAdapter($memcached);
-$cache = new Psr16Cache($psr6Cache);
-
-$sdk = ConvertSDK::create([
-    'sdkKey' => 'your-sdk-key',
-    'cache' => $cache,
-]);
-```
-
 ### Separating Config Cache from Visitor Store (PHP)
 
 If you need a different storage backend for visitor data than for config caching, pass the `dataStore` option separately:
-
-```php PHP
-$sdk = ConvertSDK::create([
-    'sdkKey'    => 'your-sdk-key',
-    'cache'     => $configCache,      // Used for config caching only
-    'dataStore' => $visitorStore,     // Used for visitor data persistence
-]);
-```
 
 When `dataStore` is provided, it takes precedence over `cache` for visitor data.
 
@@ -77,25 +63,24 @@ When `dataStore` is provided, it takes precedence over `cache` for visitor data.
 
 Pass the DataStore when creating the SDK instance:
 
-```php PHP
-use ConvertSdk\ConvertSDK;
+```ruby Ruby
+require "convert_sdk"
 
-$sdk = ConvertSDK::create([
-    'sdkKey' => 'your-sdk-key',
-    'cache'  => $cache,
-]);
+# The default in-process MemoryStore is per-process. For a Puma cluster /
+# Sidekiq fleet / Lambda, share one view via the built-in RedisStore.
+store = ConvertSdk::Stores::RedisStore.new(url: ENV.fetch("REDIS_URL"))
+CONVERT_SDK = ConvertSdk.create(sdk_key: "your-sdk-key", store: store)
 
-// Request 1: Visitor is bucketed
-$context = $sdk->createContext('visitor-123', ['country' => 'US']);
-$variation = $context->runExperience('homepage-redesign');
-// Bucketing decision is persisted to Redis
+# Process 1: visitor is bucketed — the decision is persisted to Redis
+context = CONVERT_SDK.create_context("visitor-123", { country: "US" })
+variation = context.run_experience("homepage-redesign")
 
-// --- later, in a separate HTTP request ---
+# --- later, in a separate process / invocation ---
 
-// Request 2: Conversion is attributed to the correct variation
-$context = $sdk->createContext('visitor-123');
-$context->trackConversion('purchase-completed');
-// SDK retrieves bucketing from Redis -> conversion is linked to the variation
+# Process 2: conversion is attributed to the correct variation
+context = CONVERT_SDK.create_context("visitor-123")
+context.track_conversion("purchase-completed")
+# The SDK reads the stored bucketing from Redis -> conversion links to the variation
 ```
 
 ## Visitor ID Continuity (PHP)
@@ -112,4 +97,4 @@ Without a DataStore, bucketing decisions live only in memory. With a DataStore, 
 
 In PHP, the default in-memory `ArrayCache` is replaced on each request, so bucketing is recalculated every time. Swapping in a persistent PSR-16 cache (Redis, Memcached, etc.) makes the first request calculate and store the decision, while subsequent requests for the same visitor read it from the cache and skip the computation.
 
-See the SDK configuration options ([JS](https://github.com/convertcom/javascript-sdk/wiki/Configuration) | [PHP](https://github.com/convertcom/ruby-sdk/wiki/Configuration)) for the full list of initialization parameters, and the [visitor context guide](https://github.com/convertcom/ruby-sdk/wiki/visitor-context) for details on creating and managing visitor contexts.
+See the SDK configuration options ([JS](https://github.com/convertcom/javascript-sdk/wiki/Configuration) | [PHP](https://github.com/convertcom/php-sdk/wiki/Configuration)) for the full list of initialization parameters, and the [visitor context guide](https://github.com/convertcom/ruby-sdk/wiki/visitor-context) for details on creating and managing visitor contexts.

@@ -4,16 +4,11 @@ A `Context` ties all SDK actions to a specific visitor. A unique visitor ID is r
 
 ## Creating a User Context
 
-```php PHP
-use ConvertSdk\Interfaces\ContextInterface;
-
-$context = $sdk->createContext(
-    'visitor-unique-id',
-    [
-        'country' => 'US',
-        'language' => 'en',
-    ]
-);
+```ruby Ruby
+context = CONVERT_SDK.create_context(
+  "user-unique-id",
+  { country: "US", language: "en" }
+)
 ```
 
 The first argument is the visitor's unique ID. The second is an optional object of initial visitor properties used for audience and segment evaluation.
@@ -32,15 +27,15 @@ Every context method that runs experiences or features accepts an optional attri
 | `typeCasting` | boolean | Auto-convert feature variable values to the variable's defined type (default: `true`) |
 | `experienceKeys` | string[] | Limit feature evaluation to specific experiences only |
 
-```php PHP
-use OpenAPI\Client\BucketingAttributes;
-
-$variation = $context->runExperience('experience-key', new BucketingAttributes([
-    'locationProperties' => ['url' => '/pricing'],
-    'visitorProperties' => ['plan' => 'pro'],
-    'updateVisitorProperties' => true,
-    'enableTracking' => true,
-]));
+```ruby Ruby
+# Visitor properties are flat top-level keys; location_properties, environment,
+# and enable_tracking are the reserved keys. (There is no inline
+# updateVisitorProperties flag — use update_visitor_properties below to persist.)
+variation = context.run_experience("experience-key", {
+  plan: "pro",
+  location_properties: { url: "/pricing" },
+  enable_tracking: true
+})
 ```
 
 ## Visitor Properties
@@ -51,44 +46,31 @@ Visitor properties are key-value pairs used in audience evaluation and segment m
 
 Permanently merges new properties into the visitor's existing properties.
 
-```php PHP
-// Set a single attribute
-$context->setAttribute('weather', 'rainy');
-
-// Set multiple attributes (merges with existing)
-$context->setAttributes([
-    'weather' => 'rainy',
-    'plan' => 'enterprise',
-]);
-
-// Update via the data store (persists across requests when using a persistent cache)
-$context->updateVisitorProperties('visitor-unique-id', [
-    'weather' => 'rainy',
-    'plan' => 'enterprise',
-]);
+```ruby Ruby
+# Merges into the visitor's stored properties (persists via the configured store)
+# and the in-memory context attributes.
+context.update_visitor_properties(
+  weather: "rainy",
+  plan: "enterprise"
+)
 ```
 
 ### Inline Update
 
 Visitor properties can also be updated inline when calling any experience or feature method by setting `updateVisitorProperties` to `true` in the attributes:
 
-```php PHP
-use OpenAPI\Client\BucketingAttributes;
+> The Ruby SDK has no inline `updateVisitorProperties` flag — pass per-call visitor properties for matching only, and call `update_visitor_properties` (above) when you want them persisted.
 
-$variation = $context->runExperience('experience-key', new BucketingAttributes([
-    'visitorProperties' => ['weather' => 'rainy'],
-    'updateVisitorProperties' => true,
-]));
-```
+> The iOS SDK has no mutable visitor-property API — attributes are fixed when the context is created (immutable for its lifetime). To change them, create a new context with the new `attributes`.
 
 ## Custom Segments
 
 Custom segments represent audiences of type `segmentation`. Use `runCustomSegments` to evaluate segment rules against the current visitor context.
 
-```php PHP
-$context->runCustomSegments(['segment-key-1', 'segment-key-2'], [
-    'ruleData' => ['enabled' => true],
-]);
+```ruby Ruby
+context.run_custom_segments(["segment-key-1", "segment-key-2"], {
+  ruleData: { enabled: true }
+})
 ```
 
 **Parameters:**
@@ -111,12 +93,12 @@ Default segments are used for Convert reporting. Use `setDefaultSegments` to per
 - `visitorType`
 - `country`
 
-```php PHP
-$context->setDefaultSegments([
-    'country' => 'US',
-    'browser' => 'chrome',
-    'devices' => 'desktop',
-]);
+```ruby Ruby
+context.set_default_segments(
+  country: "US",
+  browser: "chrome",
+  devices: "desktop"
+)
 ```
 
 **Parameters:**
@@ -131,10 +113,9 @@ You can look up any entity in the project configuration by its key or numeric ID
 
 ### Get Entity by Key
 
-```php PHP
-use ConvertSdk\Enums\EntityType;
-
-$experience = $context->getConfigEntity('experience-key', EntityType::Experience->value);
+```ruby Ruby
+# entity_type accepts :experience, :feature, or :goal (symbol or string).
+experience = context.get_config_entity("experience-key", :experience)
 ```
 
 **Parameters:**
@@ -146,23 +127,6 @@ $experience = $context->getConfigEntity('experience-key', EntityType::Experience
 
 ### Get Entity by ID
 
-```php PHP
-use ConvertSdk\Enums\EntityType;
-
-$variation = $context->runExperience('experience-key');
-if ($variation !== null) {
-    $changes = $variation->changes;
-    foreach ($changes as $change) {
-        if (isset($change['data']['feature_id'])) {
-            $feature = $context->getConfigEntityById(
-                (string) $change['data']['feature_id'],
-                EntityType::Feature->value
-            );
-        }
-    }
-}
-```
-
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -171,3 +135,5 @@ if ($variation !== null) {
 | entityType | EntityType / string | Yes | Same values as `getConfigEntity` above |
 
 Both methods return the matching entity object (or array in PHP), or `null` if not found.
+
+> The Ruby SDK resolves config entities by **key** only (`get_config_entity(key, entity_type)` with `entity_type` one of `:experience`, `:feature`, `:goal`); it has no by-ID variant.

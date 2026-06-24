@@ -26,16 +26,16 @@ You interact with the `SegmentsManager` through the Context object:
 
 Default segments are standard dimensions that appear in Convert reports.
 
-```php PHP
-$context = $sdk->createContext('user123', ['country' => 'US']);
+```ruby Ruby
+context = CONVERT_SDK.create_context("user123", { country: "US" })
 
-// Set reporting segments
-$context->setDefaultSegments([
-    'country' => 'US',
-    'browser' => 'chrome',
-    'devices' => 'desktop',
-    'source' => 'organic',
-]);
+# Set reporting segments
+context.set_default_segments(
+  country: "US",
+  browser: "chrome",
+  devices: "desktop",
+  source: "organic"
+)
 ```
 
 Only these properties are included in Convert Reports: `browser`, `devices`, `source`, `campaign`, `visitorType`, `country`.
@@ -44,15 +44,16 @@ Only these properties are included in Convert Reports: `browser`, `devices`, `so
 
 Custom segments use rule-based matching against visitor attributes.
 
-```php PHP
-// Evaluate which custom segments match this visitor
-$matchedSegments = $context->runCustomSegments(
-    ['premium-users', 'high-value'],
-    ['ruleData' => ['plan' => 'enterprise', 'lifetime_value' => 5000]]
-);
+```ruby Ruby
+# Evaluate custom segments for this visitor. Matches are stored on the visitor;
+# returns nil on success, or a RuleError sentinel on evaluation failure.
+context.run_custom_segments(
+  ["premium-users", "high-value"],
+  { ruleData: { plan: "enterprise", lifetime_value: 5000 } }
+)
 ```
 
-> The Android SDK reports segments via `setDefaultSegments` / `setCustomSegments`; rule-based `runCustomSegments` evaluation is not part of its public API.
+> The Android and iOS SDKs report segments via `setDefaultSegments` / `setCustomSegments`; rule-based `runCustomSegments` evaluation is not part of their public API.
 
 ## Under the Hood: How Segments Are Evaluated
 

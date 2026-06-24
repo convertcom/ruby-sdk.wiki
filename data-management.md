@@ -207,14 +207,7 @@ The backend audience schema (`AudienceTypeEnum`, and the [Convert Management API
 
 The SDK does **not** see all three types as audiences. The serving config's `ConfigAudienceTypes` enum declares only two values:
 
-```php PHP
-// OpenAPI\Client\Model\ConfigAudienceTypes
-class ConfigAudienceTypes
-{
-    public const PERMANENT = 'permanent';
-    public const TRANSIENT = 'transient';
-}
-```
+> The Ruby SDK ships no generated `ConfigAudienceTypes` type (it is stdlib-only, with no code generation) — it reads the audience `type` as the raw `"permanent"` / `"transient"` string from the serving config. The Python SDK generates typed `TypedDict` config shapes, but likewise exposes no dedicated `ConfigAudienceTypes` enum — its `ConfigAudience` `type` field is a plain string read directly from the serving config.
 
 That is because `segmentation` audiences are resolved server-side into a separate entity — `ConfigSegment` (see [Data Model](https://github.com/convertcom/ruby-sdk/wiki/data-model) → "ConfigSegment"). A single authored `segmentation` audience becomes:
 
@@ -227,12 +220,9 @@ Segment membership persistence in Fullstack projects depends entirely on the [Da
 
 When `getBucketing` invokes `matchRulesByField`, the DataManager filters the audience list before handing it to the `RuleManager`:
 
-```php PHP
-// ConvertSdk\Data -> DataManager
-$audiencesToCheck = array_filter(
-    $audiences,
-    fn ($audience) => !($isBucketed && $audience['type'] === ConfigAudienceTypes::PERMANENT)
-);
+```ruby Ruby
+# ConvertSdk::DataManager#match_audiences
+to_check = attached.reject { |a| is_bucketed && a["type"] == "permanent" }
 ```
 
 The rule is simple:

@@ -6,32 +6,23 @@ Conversion tracking lets you record goal completions for visitors bucketed into 
 
 Track a goal conversion by passing its unique key:
 
-```php PHP
-$context->trackConversion('goal-key');
+```ruby Ruby
+context.track_conversion("goal-key")
 ```
 
 ## Conversion Attributes
 
 You can pass additional attributes to control rule matching, attach revenue data, and configure tracking behavior:
 
-```php PHP
-use ConvertSdk\DTO\ConversionAttributes;
-use ConvertSdk\DTO\GoalData;
-use ConvertSdk\Enums\GoalDataKey;
-
-$context->trackConversion('goal-key', new ConversionAttributes(
-    ruleData: [
-        'action' => 'buy',
-    ],
-    conversionData: [
-        new GoalData(GoalDataKey::Amount, 10.3),
-        new GoalData(GoalDataKey::ProductsCount, 2),
-        new GoalData(GoalDataKey::TransactionId, 'transaction-unique-id'),
-    ],
-    conversionSetting: [
-        'forceMultipleTransactions' => false,
-    ],
-));
+```ruby Ruby
+# Ruby folds transaction data into the goal_data: keyword (snake_case keys for the
+# eight platform GoalDataKeys) and the dedup override into force_multiple_transactions:.
+# There is no separate ruleData argument on this surface.
+context.track_conversion("goal-key", goal_data: {
+  amount: 10.3,
+  products_count: 2,
+  transaction_id: "transaction-unique-id"
+})
 ```
 
 ### Attributes Reference
@@ -50,24 +41,18 @@ $context->trackConversion('goal-key', new ConversionAttributes(
 | `productsCount` | number | Order quantity |
 | `transactionId` | string or number | Unique transaction identifier |
 
-The PHP SDK also supports `customDimension1` through `customDimension5` for additional custom data.
+The PHP, Ruby, and iOS SDKs also support `customDimension1` through `customDimension5` (`custom_dimension_1` … `custom_dimension_5` in Ruby) for additional custom data.
 
 ## Revenue Tracking
 
 To report revenue, include `conversionData` with your conversion. At minimum, pass `amount` and `transactionId`:
 
-```php PHP
-use ConvertSdk\DTO\ConversionAttributes;
-use ConvertSdk\DTO\GoalData;
-use ConvertSdk\Enums\GoalDataKey;
-
-$context->trackConversion('purchase-completed', new ConversionAttributes(
-    conversionData: [
-        new GoalData(GoalDataKey::Amount, 99.99),
-        new GoalData(GoalDataKey::ProductsCount, 3),
-        new GoalData(GoalDataKey::TransactionId, 'txn-abc-123'),
-    ],
-));
+```ruby Ruby
+context.track_conversion("purchase-completed", goal_data: {
+  amount: 99.99,
+  products_count: 3,
+  transaction_id: "txn-abc-123"
+})
 ```
 
 When `conversionData` is present, the SDK sends **two events**: a conversion event and a transaction event containing the goal data.
@@ -78,21 +63,10 @@ By default, each goal fires **once per visitor per experience**. Subsequent call
 
 For recurring transactions such as subscription renewals, override deduplication by setting `forceMultipleTransactions` to `true`:
 
-```php PHP
-use ConvertSdk\DTO\ConversionAttributes;
-use ConvertSdk\DTO\GoalData;
-use ConvertSdk\Enums\GoalDataKey;
-use ConvertSdk\Enums\ConversionSettingKey;
-
-$context->trackConversion('subscription-renewal', new ConversionAttributes(
-    conversionData: [
-        new GoalData(GoalDataKey::Amount, 29.99),
-        new GoalData(GoalDataKey::TransactionId, 'renewal-456'),
-    ],
-    conversionSetting: [
-        ConversionSettingKey::ForceMultipleTransactions->value => true,
-    ],
-));
+```ruby Ruby
+context.track_conversion("subscription-renewal",
+  goal_data: { amount: 29.99, transaction_id: "renewal-456" },
+  force_multiple_transactions: true)
 ```
 
 ### Behavior Summary

@@ -8,18 +8,15 @@ Once bucketed, the returned `BucketedVariation` object tells you which variation
 
 Evaluate a single experience by its unique key. Returns the bucketed variation if the visitor qualifies, or `null`/`undefined` if they do not.
 
-```php PHP
-use ConvertSdk\DTO\BucketedVariation;
-use OpenAPI\Client\BucketingAttributes;
+```ruby Ruby
+variation = context.run_experience("experience-key")
 
-/** @var BucketedVariation|null $variation */
-$variation = $context->runExperience('experience-key');
-
-// With attributes:
-$variation = $context->runExperience('experience-key', new BucketingAttributes([
-    'locationProperties' => ['url' => '/'],
-    'visitorProperties' => ['country' => 'US'],
-]));
+# With attributes — visitor properties are flat top-level keys; `location_properties`,
+# `environment`, and `enable_tracking` are the reserved keys:
+variation = context.run_experience("experience-key", {
+  country: "US",
+  location_properties: { url: "/" }
+})
 ```
 
 **Parameters:**
@@ -35,19 +32,18 @@ $variation = $context->runExperience('experience-key', new BucketingAttributes([
 
 Loop through every active experience in the project, evaluate targeting rules for each, and return the selected variation for every experience the visitor qualifies for.
 
-```php PHP
-use ConvertSdk\DTO\BucketedVariation;
-use OpenAPI\Client\BucketingAttributes;
+```ruby Ruby
+variations = context.run_experiences
 
-/** @var BucketedVariation[] $variations */
-$variations = $context->runExperiences();
+# With attributes (visitor properties flat; reserved keys: location_properties, enable_tracking):
+variations = context.run_experiences({
+  plan: "pro",
+  location_properties: { url: "/pricing" },
+  enable_tracking: true
+})
 
-// With attributes:
-$variations = $context->runExperiences(new BucketingAttributes([
-    'locationProperties' => ['url' => '/pricing'],
-    'visitorProperties' => ['plan' => 'pro'],
-    'enableTracking' => true,
-]));
+# Evaluate without reporting the bucketing events:
+untracked = context.run_experiences({ enable_tracking: false })
 ```
 
 **Parameters:**
@@ -88,23 +84,19 @@ See the [Data Model](https://github.com/convertcom/ruby-sdk/wiki/data-model) for
 
 A full flow: initialize the SDK, create a user context, run an experience, and use the result.
 
-```php PHP
-use ConvertSdk\ConvertSDK;
-use ConvertSdk\DTO\BucketedVariation;
+```ruby Ruby
+require "convert_sdk"
 
-$sdk = ConvertSDK::create([
-    'sdkKey' => 'your-sdk-key',
-]);
+# Build one client at boot — create fetches config synchronously and fires `ready`.
+CONVERT_SDK = ConvertSdk.create(sdk_key: "your-sdk-key")
 
-if ($sdk->isReady()) {
-    $context = $sdk->createContext('visitor-unique-id');
+context = CONVERT_SDK.create_context("user-unique-id")
+variation = context.run_experience("experience-key")
 
-    /** @var BucketedVariation|null $variation */
-    $variation = $context->runExperience('experience-key');
-
-    if ($variation !== null) {
-        echo $variation->experienceKey; // 'experience-key'
-        echo $variation->variationKey;  // e.g. 'variation-1'
-    }
-}
+# A Sentinel's #key is nil, so one `case` handles both hit and miss:
+case variation&.key
+when "control"   then render_control
+when "treatment" then render_treatment
+when nil         then render_control # not bucketed / experience absent
+end
 ```

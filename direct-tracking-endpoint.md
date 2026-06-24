@@ -70,36 +70,6 @@ Refer to the API Reference for the full schema, optional fields, and response co
 
 A minimal bucketing event posted with the required User-Agent:
 
-```php PHP (any PSR-18 client)
-$body = json_encode([
-    'accountId' => $accountId,
-    'projectId' => $projectId,
-    'visitors' => [
-        [
-            'visitorId' => $visitorId,
-            'events' => [
-                [
-                    'eventType' => 'bucketing',
-                    'data' => [
-                        'experienceId' => (string) $experienceId,
-                        'variationId' => (string) $variationId,
-                    ],
-                ],
-            ],
-        ],
-    ],
-]);
-
-$request = $requestFactory
-    ->createRequest('POST', "https://metrics.convertexperiments.com/v1/track/{$sdkKey}")
-    ->withHeader('Content-Type', 'application/json')
-    ->withHeader('User-Agent', 'ConvertAgent/1.0')
-    ->withHeader('Authorization', "Bearer {$sdkKeySecret}")
-    ->withBody($streamFactory->createStream($body));
-
-$httpClient->sendRequest($request);
-```
-
 ```bash curl
 curl -X POST "https://metrics.convertexperiments.com/v1/track/${SDK_KEY}" \
   -H "Content-Type: application/json" \

@@ -41,8 +41,11 @@ Install the Convert Fullstack SDK for your platform. See the per-SDK quickstarts
 | SDK | Installation | Quickstart |
 |-----|-------------|------------|
 | JavaScript / TypeScript | `npm install @convertcom/js-sdk` | [JavaScript Quickstart](https://github.com/convertcom/javascript-sdk/wiki/Quickstart) |
-| PHP 8.2+ | `composer require convertcom/convertcom-php-sdk` | [PHP Quickstart](https://github.com/convertcom/ruby-sdk/wiki/Quickstart) |
+| PHP 8.2+ | `composer require convertcom/convertcom-php-sdk` | [PHP Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart) |
 | Kotlin / Java (minSdk 24) | `implementation("com.convert:sdk-android:+")` | [Android Quickstart](https://github.com/convertcom/android-sdk/wiki/Quickstart) |
+| Ruby 3.1+ | `gem install convert_sdk` | [Ruby Quickstart](https://github.com/convertcom/ruby-sdk/wiki/Quickstart) |
+| Swift 6 (iOS 15+) | `.package(url: "https://github.com/convertcom/ios-sdk.git", from: "1.0.0")` | [iOS Quickstart](https://github.com/convertcom/ios-sdk/wiki/Quickstart) |
+| Python 3.9+ | `pip install convert-python-sdk` | [Python Quickstart](https://github.com/convertcom/python-sdk/wiki/Quickstart) |
 
 ## Step 4: Initialize, Create Context, and Run an Experiment
 
@@ -54,7 +57,7 @@ Every Convert Fullstack SDK follows the same three-step pattern:
 
 The per-SDK quickstarts contain the actual code for each language. The core flow is identical across all SDKs — only the syntax differs.
 
-![SDK initialization, context creation, and experience run flow](images/sdk-initialization-flow-php.png)
+![SDK initialization, context creation, and experience run flow](images/sdk-initialization-flow-js.png)
 
 ## Step 5: Track a Conversion
 
@@ -71,8 +74,11 @@ For a deeper explanation of the SDK lifecycle (initialization, bucketing, featur
 ## Per-SDK Quickstarts
 
 - [JavaScript SDK Quickstart](https://github.com/convertcom/javascript-sdk/wiki/Quickstart) — Node.js, browser, and bundler setup
-- [PHP SDK Quickstart](https://github.com/convertcom/ruby-sdk/wiki/Quickstart) — Composer installation with PSR-18 HTTP client
+- [PHP SDK Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart) — Composer installation with PSR-18 HTTP client
 - [Android SDK Quickstart](https://github.com/convertcom/android-sdk/wiki/Quickstart) — Gradle installation, builder init, first experiment
+- [Ruby SDK Quickstart](https://github.com/convertcom/ruby-sdk/wiki/Quickstart) — Bundler installation, `ConvertSdk.create`, first experiment
+- [iOS SDK Quickstart](https://github.com/convertcom/ios-sdk/wiki/Quickstart) — Swift Package Manager installation, `ConvertSwiftSDK(configuration:)`, first experiment
+- [Python SDK Quickstart](https://github.com/convertcom/python-sdk/wiki/Quickstart) — pip / uv / Poetry installation, `Core(SDKConfig(...)).initialize()`, first experiment
 
 ## Next Steps
 

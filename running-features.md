@@ -6,21 +6,16 @@ Features are resolved through variations of relevant experiences. When you run a
 
 Returns a single feature's status and variable values for the current visitor.
 
-```php PHP
-use ConvertSdk\DTO\BucketedFeature;
-use ConvertSdk\Enums\FeatureStatus;
-use OpenAPI\Client\BucketingAttributes;
+```ruby Ruby
+feature = context.run_feature("feature-key")
 
-/** @var BucketedFeature|null $feature */
-$feature = $context->runFeature('feature-key');
-
-// With attributes and experience filter:
-$feature = $context->runFeature('feature-key', new BucketingAttributes([
-    'locationProperties' => ['url' => '/settings'],
-    'visitorProperties' => ['role' => 'admin'],
-    'typeCasting' => true,
-    'experienceKeys' => ['specific-experience-key'],
-]));
+# With attributes (visitor properties are flat top-level keys). Note: this Ruby
+# surface always resolves across all experiences — the experienceKeys filter and
+# typeCasting flag are not part of it.
+feature = context.run_feature("feature-key", {
+  role: "admin",
+  location_properties: { url: "/settings" }
+})
 ```
 
 **Parameters:**
@@ -36,19 +31,14 @@ $feature = $context->runFeature('feature-key', new BucketingAttributes([
 
 Returns all features with their status and variable values for the current visitor.
 
-```php PHP
-use ConvertSdk\DTO\BucketedFeature;
-use OpenAPI\Client\BucketingAttributes;
+```ruby Ruby
+features = context.run_features
 
-/** @var BucketedFeature[] $features */
-$features = $context->runFeatures();
-
-// With attributes:
-$features = $context->runFeatures(new BucketingAttributes([
-    'locationProperties' => ['url' => '/dashboard'],
-    'visitorProperties' => ['tier' => 'premium'],
-    'typeCasting' => true,
-]));
+# With attributes (visitor properties are flat top-level keys):
+features = context.run_features({
+  tier: "premium",
+  location_properties: { url: "/dashboard" }
+})
 ```
 
 **Parameters:**
@@ -74,24 +64,16 @@ Each resolved feature is returned as a `BucketedFeature` with the following fiel
 
 End-to-end flow: initialize the SDK, create a user context, run a feature, and check its status and variables.
 
-```php PHP
-use ConvertSdk\ConvertSDK;
-use ConvertSdk\DTO\BucketedFeature;
-use ConvertSdk\Enums\FeatureStatus;
+```ruby Ruby
+require "convert_sdk"
 
-$sdk = ConvertSDK::create([
-    'sdkKey' => 'your-sdk-key',
-]);
+CONVERT_SDK = ConvertSdk.create(sdk_key: "your-sdk-key")
 
-if ($sdk->isReady()) {
-    $context = $sdk->createContext('visitor-unique-id');
+context = CONVERT_SDK.create_context("user-unique-id")
+feature = context.run_feature("feature-key")
 
-    /** @var BucketedFeature|null $feature */
-    $feature = $context->runFeature('feature-key');
-
-    if ($feature !== null && $feature->status === FeatureStatus::Enabled) {
-        echo 'Feature is enabled';
-        print_r($feature->variables);
-    }
-}
+# run_feature never returns nil — a miss is a DISABLED BucketedFeature:
+if feature.status == ConvertSdk::FeatureStatus::ENABLED
+  cta_color = feature.variables.fetch("ctaColor", "#0066ff")
+end
 ```
