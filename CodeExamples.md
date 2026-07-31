@@ -142,6 +142,26 @@ context.run_experiences({ enable_tracking: false })
 
 The global `tracking: false` config switch always wins over a per-call `true`. See [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl).
 
+## Force a variation for a preview link
+
+`set_preview(experience_id:, variation_id:)` forces one variation of one experience on **this** context, bypassing audiences, locations, environment, experience and variation status, traffic filters, stored decisions, and bucketing for that experience. Returns `self`. It is synchronous — when the previewed experience is not in the installed config (a draft or paused target), the SDK fetches just that experience on demand.
+
+`ConvertSdk.parse_preview_param(value)` parses a preview link's `{experienceId}.{variationId}` value. It is pure and never raises: a two-element `Array` of strings on success, `nil` for a missing, malformed, or non-numeric value — so the guard falls straight through to normal decisioning.
+
+```ruby
+# `raw` is whatever your app read from the preview link / request / cookie.
+if (pair = ConvertSdk.parse_preview_param(raw))
+  context.set_preview(experience_id: pair[0], variation_id: pair[1])
+end
+
+# The previewed experience now returns the forced variation.
+variation = context.run_experience("homepage-test")
+```
+
+An unresolvable experience or an unknown variation id **clears** preview and logs a `warn` — the next `run_experience` decides exactly as if `set_preview` had never been called. A blank `experience_id`/`variation_id` is rejected the same way but leaves an earlier successful preview in place. Nothing raises. Preview state lives on this one `Context` instance; two contexts never share it.
+
+**A preview-active context leaves zero trace:** no tracking events are enqueued, no `bucketing` or `conversion` lifecycle event fires, `track_conversion` is a full no-op, and no visitor state is written — for **every** experience on that context, not just the previewed one. Other experiences still decide and render normally. See [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl) and [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview).
+
 ## Set default report-segments
 
 `set_default_segments(segments)` attaches default report-segments for the visitor (filtered to the platform report keys), merged into the visitor's stored segments. Returns `self`. Supply the wire keys (`visitorType`, `customSegments`, …).

@@ -77,6 +77,7 @@ ConvertSdk::BucketedVariation.new(
 
 - `key` — the variation key from the Convert dashboard; this is what you branch on.
 - `id` / `experience_id` — the variation and experience identifiers (used on the bucketing wire event).
+- `bucketing_allocation` — the visitor's computed bucket value. It is `nil` when no hash was computed for this decision: a variation rehydrated from a stored sticky decision, or one forced by `Context#set_preview`.
 - `#error?` — always `false` (a real decision is never a business miss).
 
 ```ruby

@@ -34,6 +34,8 @@ CONVERT_SDK = ConvertSdk.create(
 | `tracking` | `true` | Master switch for outbound event tracking. |
 | `open_timeout` | `5` | HTTP connect timeout in **seconds**. |
 | `read_timeout` | `10` | HTTP read timeout in **seconds**. |
+| `cache_level` | `nil` | Config-fetch cache level. Accepts **only** `nil` (platform default) or `"low"`; anything else raises `ArgumentError`. |
+| `debug_token` | `nil` | QA config-transport token. `nil` is a no-op. Redacted from all logs. |
 
 > The fixed bucketing hash space (2³² = `4_294_967_296`) is a JS-parity constant exposed to the bucketing engine; it is **not** a configurable option.
 
@@ -46,6 +48,27 @@ CONVERT_SDK = ConvertSdk.create(
 - **`tracking: false`** is the global consent switch. It suppresses outbound event enqueue — decisioning and sticky store writes still happen, only delivery is silenced. See [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl).
 
 - **`max_traffic`, `hash_seed`, `keys_case_sensitive`, `negation`** are bucketing/rule-engine parity constants. Leave them at their defaults unless you are deliberately matching legacy account behavior — see [Bucketing Algorithm](https://github.com/convertcom/ruby-sdk/wiki/bucketing-algorithm) and [Rule Evaluation](https://github.com/convertcom/ruby-sdk/wiki/rule-evaluation).
+
+## QA options: `cache_level` and `debug_token`
+
+Two options exist for QA and validation. Both are opt-in and default to `nil` (no effect on a production build). The workflow they belong to — generating a token, previewing a single variation — is on [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview); this section is the Ruby option reference.
+
+- **`cache_level: "low"`** asks the platform for a low-cache config response, so dashboard changes show up in the SDK sooner. `nil` and `"low"` are the only accepted values — a typo raises `ArgumentError` at construction rather than being silently ignored.
+
+- **`debug_token:`** carries a token generated from a variation's **Preview** panel, which widens the config fetch to include draft and paused experiences. Setting it changes three things at once:
+
+  1. **Always low-cache.** A configured token forces the low-cache request regardless of `cache_level`.
+  2. **Config caching is disabled** — both the read fallback and the write-through. A failed fetch will **not** serve a cached snapshot (a stale copy is misleading during QA), and nothing is written back, so a shared store (e.g. `RedisStore`) can never be poisoned with a debug-widened config that a production reader later picks up.
+  3. **The value is redacted** like `sdk_key_secret`, and it is sent on config requests only — never in a tracking payload.
+
+  ```ruby
+  CONVERT_SDK = ConvertSdk.create(
+    sdk_key:     ENV.fetch("CONVERT_SDK_KEY"),
+    debug_token: ENV["CONVERT_DEBUG_TOKEN"]   # nil in production -> no-op
+  )
+  ```
+
+  > Keep a debug token out of production builds — it exposes unreleased experiments in the config. Previewing a single variation does **not** need one: `Context#set_preview` fetches just the previewed experience on demand. See [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview).
 
 ## Data stores (RedisStore wiring)
 

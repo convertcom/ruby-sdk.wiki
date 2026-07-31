@@ -12,7 +12,7 @@ Run these before opening a PR. Each maps to a gate the **Quality Checks** workfl
 | `bundle exec rake` | The default task: RSpec **plus** RuboCop. |
 | `bundle exec rbs -r net-http -r uri -r json -I sig validate` | RBS signature validity (CRuby-only). |
 | `bundle exec steep check` | Static type check of `sig/` against `lib/` (CRuby-only). |
-| `DISABLE_COVERAGE=1 bundle exec rspec spec/cross_sdk` | The release-blocking **Cross-SDK parity (MurmurHash3)** gate — 100% of the vendored vectors must pass. `DISABLE_COVERAGE=1` matches CI: this narrow subset opts out of the global line gate (coverage is enforced by the full-suite run). |
+| `DISABLE_COVERAGE=1 bundle exec rspec spec/cross_sdk` | The release-blocking **Cross-SDK parity (MurmurHash3)** gate — 100% of the vendored vectors must pass: the hashing vectors, the rule vectors, the bucketing distribution, and the 59 anchored-bucketing-layout vectors that prove per-experience layout selection matches the JavaScript reference bit-for-bit. `DISABLE_COVERAGE=1` matches CI: this narrow subset opts out of the global line gate (coverage is enforced by the full-suite run). |
 | `bundle exec rspec spec/integration/full_chain_spec.rb` | The release-blocking **Full-chain release gate** — the create→decide→track→flush loop, exact wire bytes, and zero raw-secret leakage at TRACE. |
 | `cd demo/rails && bundle exec ruby script/fork_smoke.rb` | The release-blocking **Puma-cluster fork smoke** — boots a real Puma cluster (workers 2, `preload_app!`) and asserts events from ≥ 2 distinct forked worker PIDs reach the track endpoint. Runs offline against a local stub. |
 
@@ -24,9 +24,11 @@ The suite runs on the **CRuby 3.1–3.4 + JRuby** matrix; coverage is enforced o
 |---|---|
 | `spec/unit/` | Per-class unit specs (mock collaborators, isolated logic). |
 | `spec/integration/` | End-to-end specs: `full_chain_spec.rb` (the release-blocking create→decide→track→flush loop), `runtime_recipes_spec.rb` (the runtime-lifecycle recipes the quickstarts are transcribed from), `fork_safety_spec.rb`, `factory_wiring_spec.rb`. |
-| `spec/cross_sdk/` | The cross-SDK MurmurHash3 parity vectors (the byte-identical bucketing proof). |
+| `spec/cross_sdk/` | The cross-SDK parity vectors (the byte-identical decisioning proof): MurmurHash3 hashing, rule evaluation, bucketing distribution, and the anchored bucketing layout. |
 | `spec/docs/` | Docs-snippet smoke specs — run the documented code samples against the real gem so documentation never drifts. |
-| `spec/fixtures/` | Vendored config fixtures (`test-config.json`). |
+| `spec/staging/` | Live-platform specs (config fetch, end-to-end tracking) driven by `staging.yml`, not by the default suite. |
+| `spec/support/` | Shared helpers and fixtures (config builders, HTTP stubs, fork helpers, the runtime-recipe helpers) — the reuse layer that keeps specs free of copy-pasted setup. |
+| `spec/fixtures/` | Vendored fixtures: the config golden (`test-config.json`), the cross-SDK vector goldens under `cross_sdk/`, and the RBS drift fixtures under `drift_fixtures/`. Every vendored file's origin, source commit, and checksum is recorded in `spec/fixtures/cross_sdk/PROVENANCE.md` — never hand-edit one. |
 
 ## Making decisions deterministic — direct-data mode
 

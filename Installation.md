@@ -55,7 +55,7 @@ If you inject an already-built client (`RedisStore.new(redis: my_client)`), no `
 
 ## Pin a version in production
 
-For reproducible builds, pin a specific version (`gem "convert_sdk", "~> 1.0"`) rather than tracking the latest. Released versions are listed on the [RubyGems listing](https://rubygems.org/gems/convert_sdk) and in the [release history](https://github.com/convertcom/ruby-sdk/releases).
+For reproducible builds, pin a specific version (`gem "convert_sdk", "~> 2.0"`) rather than tracking the latest. Released versions are listed on the [RubyGems listing](https://rubygems.org/gems/convert_sdk) and in the [release history](https://github.com/convertcom/ruby-sdk/releases).
 
 ## Verifying the integration
 

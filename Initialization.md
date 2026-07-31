@@ -18,7 +18,7 @@ The client supports two mutually-exclusive config sources. At least one of `sdk_
 
 ### Fetch mode — `sdk_key:`
 
-Pass an `sdk_key:` and the client fetches config synchronously at construction via `GET {config_endpoint}/config/{sdk_key}` (with `?environment=...` appended when `environment:` is set). When `sdk_key_secret:` is configured, an `Authorization: Bearer {secret}` header is attached (the secret is redacted from every log line).
+Pass an `sdk_key:` and the client fetches config synchronously at construction via `GET {config_endpoint}/config/{sdk_key}`. Query params are appended in a fixed order, each only when it applies: `environment` (when `environment:` is set), the low-cache signal (when `cache_level: "low"` or a `debug_token:` is configured), then the debug token itself. With none of them configured the URL stays bare. When `sdk_key_secret:` is configured, an `Authorization: Bearer {secret}` header is attached (the secret is redacted from every log line).
 
 ```ruby
 CONVERT_SDK = ConvertSdk.create(
@@ -27,7 +27,7 @@ CONVERT_SDK = ConvertSdk.create(
 )
 ```
 
-A **failed** fetch never raises — it is logged at `warn` and the client is constructed **without** config (degrade-gracefully). It may fall back to a non-stale cached entry from the store (meaningful across processes with a shared `RedisStore`).
+A **failed** fetch never raises — it is logged at `warn` and the client is constructed **without** config (degrade-gracefully). It may fall back to a non-stale cached entry from the store (meaningful across processes with a shared `RedisStore`) — **except** when a `debug_token:` is configured, which makes the fetch always-live and skips that fallback entirely. See [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration).
 
 ### Direct-data mode — `data:`
 

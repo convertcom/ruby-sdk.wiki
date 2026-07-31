@@ -39,7 +39,7 @@ context.run_experiences({ enable_tracking: false })
 
 When `enable_tracking: false`, bucketing, sticky persistence, audience rules, and the internal `bucketing` **lifecycle** event still fire — only the **outbound** enqueue is skipped (a `debug` line records the suppression: `tracking suppressed for call`). Absent or any non-`false` value leaves tracking on; only an explicit `false` suppresses.
 
-> The `bucketing` **lifecycle event** always fires — it is decisioning observability, not tracking, so a host listener can react to the decision even under consent denial. Only the outbound **enqueue** is gated by the tracking switches.
+> Neither tracking switch touches the `bucketing` **lifecycle event** — it is decisioning observability, not tracking, so a host listener can react to the decision even under consent denial. Only the outbound **enqueue** is gated by the tracking switches. (An active preview is the one thing that *does* silence the lifecycle event — see below.)
 
 ## How the two combine — global-off always wins
 
@@ -52,6 +52,24 @@ The verdict for whether an event is enqueued is the composition of both switches
 | `false` | `true` | No (global-off wins) |
 | `false` | `false` | No |
 
+## The third path — preview is zero-trace, not a switch
+
+`Context#set_preview` is not a consent switch, but it is the strongest suppression in the SDK, so it belongs in the same mental model. While a preview is active on a context, that context records **nothing** — and unlike the tracking switches, this covers persistence and the lifecycle events too:
+
+| Surface | Under a tracking switch (global `tracking: false` or per-call `enable_tracking: false`) | Under an active preview |
+|---|---|---|
+| Decisioning (bucketing, rules, features, segment matching) | Runs | Runs — only the previewed experience is forced |
+| Sticky StoreData write | Persists | **Skipped** |
+| `bucketing` lifecycle event | Fires | **Does not fire** |
+| Outbound event enqueue | Suppressed | Suppressed |
+| `track_conversion` | The global switch suppresses the whole call before the dedup mark, so no `conversion` event fires either; there is no per-call switch on this method | **Full no-op** — nothing enqueued, no `conversion` event, no dedup mark |
+| `update_visitor_properties` | Persists | In-memory merge only, store write **skipped** |
+| `set_default_segments` / `run_custom_segments` | Persists | Matching runs, store write **skipped** |
+
+This applies to **every** experience and feature evaluated on that context, not only the previewed one — so a page under preview still renders coherently while recording nothing. Preview state is per-`Context`: another context on the same client tracks normally.
+
+See [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) for the wiring and [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview) for the preview-link workflow.
+
 ## Consent scenarios
 
 | Scenario | What to do |
@@ -63,5 +81,6 @@ The verdict for whether an event is enqueued is the composition of both switches
 ## Related pages
 
 - [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration) — the `tracking` config option
-- [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) — per-call suppression in context
+- [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) — per-call suppression and `set_preview` in context
+- [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview) — the preview-link and debug-token workflow
 - [Tracking Conversions](https://github.com/convertcom/ruby-sdk/wiki/tracking-conversions) — the shared conversion concept doc

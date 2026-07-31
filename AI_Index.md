@@ -26,11 +26,11 @@ This wiki contains two types of pages:
 | [Quickstart](Quickstart) | Step-by-step Ruby setup and first experiment |
 | [Installation](Installation) | Add the `convert_sdk` gem (Bundler / `gem install`), Ruby version floor, zero runtime deps |
 | [Initialization](Initialization) | `ConvertSdk.create` module factory, fetch vs direct-data mode, the `ready` event, optional `sink` |
-| [Configuration Options](Configuration) | Full config-option reference (tracking, batch size, flush/refresh intervals, timeouts, RedisStore) |
+| [Configuration Options](Configuration) | Full config-option reference (tracking, batch size, flush/refresh intervals, timeouts, RedisStore, `cache_level`, `debug_token`) |
 | [Return Types & Sentinels](ReturnTypes) | Frozen `BucketedVariation`/`BucketedFeature`, the sentinel contract (`RuleError`, `BucketingError`), `FeatureStatus`/`GoalDataKey` enums, `case variation&.key` |
 | [Code Examples](CodeExamples) | Complete Ruby examples for every SDK method |
 | [Fork Safety & Runtime Recipes](ForkSafety) | Zero-config fork survival; Puma cluster / Unicorn / Passenger / Sidekiq / AWS Lambda / plain CLI wiring; `postfork`, the fork/daemon matrix |
-| [Tracking Control](TrackingControl) | Consent: the global tracking switch and the per-call `enable_tracking` override |
+| [Tracking Control](TrackingControl) | Consent: the global tracking switch, the per-call `enable_tracking` override, and preview's zero-trace suppression |
 
 ## Core Concepts (Shared)
 
@@ -54,13 +54,19 @@ This wiki contains two types of pages:
 | [Tracking Conversions](tracking-conversions) | Goal tracking, conversion events, revenue tracking |
 | [Visitor Context & Properties](visitor-context) | Visitor identification, custom properties, cross-session persistence |
 | [Persistent DataStore](persistent-datastore) | Custom data store integration for visitor state persistence |
+| [QA & Preview](qa-and-preview) | Debug tokens (draft/paused config) and preview links — the workflow behind `debug_token:` and `Context#set_preview` |
+| [Mutually Exclusive Experiments](mutual-exclusion) | The `bucketed_into_experience_key` audience rule: excluding or layering experiments per visitor |
+| [Server-Side Experimentation](server-side-experimentation) | Deciding on the server: rendering, caching, and SSR concerns |
+| [From Tracking Script to SDK](from-tracking-script-to-sdk) | Migrating a web tracking-script setup to a Full Stack SDK |
+| [Direct Tracking Endpoint](direct-tracking-endpoint) | Posting events straight to the tracking endpoint without an SDK |
 | [Troubleshooting](troubleshooting) | Common issues, debugging techniques, diagnostic steps |
 
 ## Contributing
 
 | Page | When to read |
 |------|-------------|
-| [Testing](Testing) | RSpec unit + cross-SDK parity, RBS/Steep type checks, coverage gates, the fork-safety smoke |
+| [Testing](Testing) | RSpec unit + cross-SDK parity (hashing, rules, packed + anchored bucketing), RBS/Steep type checks, coverage gates, the fork-safety smoke |
+| [Changelog](Changelog) | Where releases live (GitHub Releases, no `CHANGELOG.md`), how semantic-release computes a version, pinning |
 
 ## Ruby-Specific Notes
 
@@ -71,18 +77,21 @@ This wiki contains two types of pages:
 | Concurrency / fork | Lazy-started threads; automatic `Process._fork` re-arm (ForkGuard); PID-guarded flush boundaries + `at_exit`; `Client#postfork` escape hatch |
 | Return types | Frozen `BucketedVariation`/`BucketedFeature`; misses are sentinels (`RuleError`/`BucketingError`) with `nil` `#key` — never exceptions |
 | Naming | snake_case public API; camelCase wire payload (translated only at Config inbound + ApiManager outbound) |
+| QA / preview | `Context#set_preview` is **synchronous** — no async/await equivalent; the on-demand fetch for an experience missing from the installed config is memoized process-wide for 60s. `ConvertSdk.parse_preview_param` returns a 2-element `String` Array (not JS's `{experienceId, variationId}` object) or `nil` |
 | Typing | RBS signatures + `steep check`; CRuby 3.1–3.4 + JRuby |
 
 ## Public API Surface (entry points)
 
 ```
 ConvertSdk.create(sdk_key:, sdk_key_secret:, data:, store:, clock:, sink:, **options) -> Client
+ConvertSdk.parse_preview_param(value) -> [experience_id, variation_id] | nil   (pure helper)
 Client
   ├── create_context(visitor_id, attributes = nil) -> Context | nil
   ├── flush(reason = nil)   (alias: release_queues)
   ├── postfork
   └── on(event, &listener)
 Context
+  ├── set_preview(experience_id:, variation_id:)     -> self   (forces one variation; zero-trace)
   ├── run_experience(key, attributes = nil)          -> BucketedVariation | Sentinel
   ├── run_experiences(attributes = nil)              -> Array<BucketedVariation>
   ├── run_feature(key, attributes = nil)             -> BucketedFeature

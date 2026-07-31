@@ -81,6 +81,11 @@ The Ruby SDK shares the same architecture and bucketing algorithm as the [JavaSc
 - [Tracking Conversions](https://github.com/convertcom/ruby-sdk/wiki/tracking-conversions)
 - [Visitor Context & Properties](https://github.com/convertcom/ruby-sdk/wiki/visitor-context)
 - [Persistent DataStore](https://github.com/convertcom/ruby-sdk/wiki/persistent-datastore)
+- [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview)
+- [Mutually Exclusive Experiments](https://github.com/convertcom/ruby-sdk/wiki/mutual-exclusion)
+- [Server-Side Experimentation](https://github.com/convertcom/ruby-sdk/wiki/server-side-experimentation)
+- [From Tracking Script to SDK](https://github.com/convertcom/ruby-sdk/wiki/from-tracking-script-to-sdk)
+- [Direct Tracking Endpoint](https://github.com/convertcom/ruby-sdk/wiki/direct-tracking-endpoint)
 - [Troubleshooting](https://github.com/convertcom/ruby-sdk/wiki/troubleshooting)
 
 ## Contributing

@@ -29,7 +29,7 @@ All tags use the `v` prefix (`v1.0.0`, `v1.2.3`).
 Pin a version in your `Gemfile` for reproducible builds:
 
 ```ruby
-gem "convert_sdk", "~> 1.0"
+gem "convert_sdk", "~> 2.0"
 ```
 
 Published versions are listed on the [RubyGems listing](https://rubygems.org/gems/convert_sdk) and the [GitHub Releases page](https://github.com/convertcom/ruby-sdk/releases).

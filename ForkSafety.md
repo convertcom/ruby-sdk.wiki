@@ -208,7 +208,7 @@ Passing `sink:` at `create` time (not afterward) is what makes the **constructio
 | `tracking disabled, event suppressed` / `tracking suppressed for call` | Delivery was suppressed by the global or per-call tracking switch. |
 | `queue full, dropping oldest event` | The 1000-event queue cap was hit (you are enqueuing faster than you flush). |
 
-> `TRACE` and `DEBUG` both dispatch to the sink's `#debug` method (the stdlib `Logger` has no `trace`); the **numeric level**, not the sink method, decides whether a line emits. Secrets (`sdk_key` / `sdk_key_secret`) are redacted from every line before any sink sees it.
+> `TRACE` and `DEBUG` both dispatch to the sink's `#debug` method (the stdlib `Logger` has no `trace`); the **numeric level**, not the sink method, decides whether a line emits. Secrets (`sdk_key`, `sdk_key_secret`, and a configured `debug_token`) are redacted from every line before any sink sees it, and URL query strings are stripped.
 
 ## Next steps
 
