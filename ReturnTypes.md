@@ -148,7 +148,7 @@ context.track_conversion(
 )
 ```
 
-See [Tracking Conversions](https://github.com/convertcom/ruby-sdk/wiki/tracking-conversions).
+See [Tracking Conversions](tracking-conversions).
 
 ## `LogLevel`
 
@@ -163,7 +163,7 @@ Integer thresholds (JS-parity) passed as `log_level:` to `ConvertSdk.create`. A 
 | `ConvertSdk::LogLevel::ERROR` | `4` |
 | `ConvertSdk::LogLevel::SILENT` | `5` |
 
-The default is `DEBUG`. See [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration).
+The default is `DEBUG`. See [Configuration Options](Configuration).
 
 ## `SystemEvents`
 
@@ -182,9 +182,9 @@ Lifecycle event names you can subscribe to with `Client#on(event, &block)`. Each
 | `AUDIENCES` | `audiences` |
 | `DATASTORE_QUEUE_RELEASED` | `datastore.queue.released` |
 
-See [Event System](https://github.com/convertcom/ruby-sdk/wiki/event-system).
+See [Event System](event-system).
 
 ## Next steps
 
-- [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) — these types in complete flows
-- [Feature Flags](https://github.com/convertcom/ruby-sdk/wiki/feature-flags) — the shared feature-flag concept doc
+- [Code Examples](CodeExamples) — these types in complete flows
+- [Feature Flags](feature-flags) — the shared feature-flag concept doc

@@ -68,7 +68,7 @@ The verdict for whether an event is enqueued is the composition of both switches
 
 This applies to **every** experience and feature evaluated on that context, not only the previewed one — so a page under preview still renders coherently while recording nothing. Preview state is per-`Context`: another context on the same client tracks normally.
 
-See [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) for the wiring and [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview) for the preview-link workflow.
+See [Code Examples](CodeExamples) for the wiring and [QA & Preview](qa-and-preview) for the preview-link workflow.
 
 ## Consent scenarios
 
@@ -76,11 +76,11 @@ See [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) fo
 |---|---|
 | Consent denied for the whole client | `ConvertSdk.create(..., tracking: false)`. Decisions and stickiness still work; nothing is delivered. |
 | Consent denied for a specific call only | Keep the global `tracking: true` and pass `enable_tracking: false` on the calls you want silent. |
-| Diagnosing "events vanish" | Confirm tracking is not disabled — a `tracking disabled, event suppressed` / `tracking suppressed for call` debug line is the signal. See the [missing-events decision tree](https://github.com/convertcom/ruby-sdk/wiki/troubleshooting). |
+| Diagnosing "events vanish" | Confirm tracking is not disabled — a `tracking disabled, event suppressed` / `tracking suppressed for call` debug line is the signal. See the [missing-events decision tree](troubleshooting). |
 
 ## Related pages
 
-- [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration) — the `tracking` config option
-- [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) — per-call suppression and `set_preview` in context
-- [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview) — the preview-link and debug-token workflow
-- [Tracking Conversions](https://github.com/convertcom/ruby-sdk/wiki/tracking-conversions) — the shared conversion concept doc
+- [Configuration Options](Configuration) — the `tracking` config option
+- [Code Examples](CodeExamples) — per-call suppression and `set_preview` in context
+- [QA & Preview](qa-and-preview) — the preview-link and debug-token workflow
+- [Tracking Conversions](tracking-conversions) — the shared conversion concept doc

@@ -36,5 +36,5 @@ Published versions are listed on the [RubyGems listing](https://rubygems.org/gem
 
 ## Related pages
 
-- [Installation](https://github.com/convertcom/ruby-sdk/wiki/Installation) — add and pin the gem
-- [Testing](https://github.com/convertcom/ruby-sdk/wiki/Testing) — the release-blocking verification gates
+- [Installation](Installation) — add and pin the gem
+- [Testing](Testing) — the release-blocking verification gates

@@ -51,7 +51,7 @@ store = ConvertSdk::Stores::RedisStore.new(url: ENV.fetch("REDIS_URL"))
 CONVERT_SDK = ConvertSdk.create(sdk_key: ENV.fetch("CONVERT_SDK_KEY"), store: store)
 ```
 
-If you inject an already-built client (`RedisStore.new(redis: my_client)`), no `require "redis"` happens at all — preferred for connection reuse/pooling. See [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration) and [Persistent DataStore](https://github.com/convertcom/ruby-sdk/wiki/persistent-datastore).
+If you inject an already-built client (`RedisStore.new(redis: my_client)`), no `require "redis"` happens at all — preferred for connection reuse/pooling. See [Configuration Options](Configuration) and [Persistent DataStore](persistent-datastore).
 
 ## Pin a version in production
 
@@ -72,9 +72,9 @@ CONVERT_SDK = ConvertSdk.create(
 )
 ```
 
-A successful integration logs the config fetch and an `installed fetched config` line, then fires `ready`. See [Troubleshooting](https://github.com/convertcom/ruby-sdk/wiki/troubleshooting) if decisions keep returning sentinels.
+A successful integration logs the config fetch and an `installed fetched config` line, then fires `ready`. See [Troubleshooting](troubleshooting) if decisions keep returning sentinels.
 
 ## Next steps
 
-- [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization) — `ConvertSdk.create`, fetch vs direct-data mode, the `ready` event
-- [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration) — every config option and its default
+- [Initialization](Initialization) — `ConvertSdk.create`, fetch vs direct-data mode, the `ready` event
+- [Configuration Options](Configuration) — every config option and its default

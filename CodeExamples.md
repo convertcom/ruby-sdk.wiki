@@ -1,6 +1,6 @@
 # Code Examples
 
-Complete, copy-pasteable examples for every public method of the Convert Ruby SDK. The public API is **snake_case**; only the wire payloads are camelCase (translated internally). All examples assume a single `CONVERT_SDK` client built once at boot (see [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization)).
+Complete, copy-pasteable examples for every public method of the Convert Ruby SDK. The public API is **snake_case**; only the wire payloads are camelCase (translated internally). All examples assume a single `CONVERT_SDK` client built once at boot (see [Initialization](Initialization)).
 
 ## Build the client
 
@@ -115,7 +115,7 @@ context.track_conversion(
 )
 ```
 
-The eight accepted `goal_data` keys are listed in [Return Types & Sentinels](https://github.com/convertcom/ruby-sdk/wiki/ReturnTypes). Unknown keys are rejected and debug-logged.
+The eight accepted `goal_data` keys are listed in [Return Types & Sentinels](ReturnTypes). Unknown keys are rejected and debug-logged.
 
 ### Force a repeat transaction (bypass dedup)
 
@@ -140,7 +140,7 @@ variation = context.run_experience("homepage-test", { enable_tracking: false })
 context.run_experiences({ enable_tracking: false })
 ```
 
-The global `tracking: false` config switch always wins over a per-call `true`. See [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl).
+The global `tracking: false` config switch always wins over a per-call `true`. See [Tracking Control](TrackingControl).
 
 ## Force a variation for a preview link
 
@@ -160,7 +160,7 @@ variation = context.run_experience("homepage-test")
 
 An unresolvable experience or an unknown variation id **clears** preview and logs a `warn` — the next `run_experience` decides exactly as if `set_preview` had never been called. A blank `experience_id`/`variation_id` is rejected the same way but leaves an earlier successful preview in place. Nothing raises. Preview state lives on this one `Context` instance; two contexts never share it.
 
-**A preview-active context leaves zero trace:** no tracking events are enqueued, no `bucketing` or `conversion` lifecycle event fires, `track_conversion` is a full no-op, and no visitor state is written — for **every** experience on that context, not just the previewed one. Other experiences still decide and render normally. See [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl) and [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview).
+**A preview-active context leaves zero trace:** no tracking events are enqueued, no `bucketing` or `conversion` lifecycle event fires, `track_conversion` is a full no-op, and no visitor state is written — for **every** experience on that context, not just the previewed one. Other experiences still decide and render normally. See [Tracking Control](TrackingControl) and [QA & Preview](qa-and-preview).
 
 ## Set default report-segments
 
@@ -181,7 +181,7 @@ context.run_custom_segments(["high-value", "returning"])
 context.run_custom_segments(["high-value"], { ruleData: { lifetime_value: 1250 } })
 ```
 
-See [Segments](https://github.com/convertcom/ruby-sdk/wiki/segments).
+See [Segments](segments).
 
 ## Update visitor properties (sticky)
 
@@ -191,7 +191,7 @@ See [Segments](https://github.com/convertcom/ruby-sdk/wiki/segments).
 context.update_visitor_properties({ plan: "premium", account_age_days: 120 })
 ```
 
-See [Visitor Context](https://github.com/convertcom/ruby-sdk/wiki/visitor-context).
+See [Visitor Context](visitor-context).
 
 ## Read persisted visitor data
 
@@ -226,7 +226,7 @@ CONVERT_SDK.release_queues       # the frozen-name alias — same path
 
 ## Re-arm after a fork
 
-`postfork` explicitly re-arms the client after a fork — rarely needed (automatic `Process._fork` detection covers the common runtimes). Returns `self`. See [Fork Safety & Runtime Recipes](https://github.com/convertcom/ruby-sdk/wiki/ForkSafety).
+`postfork` explicitly re-arms the client after a fork — rarely needed (automatic `Process._fork` detection covers the common runtimes). Returns `self`. See [Fork Safety & Runtime Recipes](ForkSafety).
 
 ```ruby
 # e.g. after Process.daemon, or in a worker-boot hook for belt-and-braces
@@ -235,6 +235,6 @@ CONVERT_SDK.postfork
 
 ## Next steps
 
-- [Return Types & Sentinels](https://github.com/convertcom/ruby-sdk/wiki/ReturnTypes) — what each call returns
-- [Fork Safety & Runtime Recipes](https://github.com/convertcom/ruby-sdk/wiki/ForkSafety) — per-runtime wiring for flush and fork
-- [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl) — the consent switches
+- [Return Types & Sentinels](ReturnTypes) — what each call returns
+- [Fork Safety & Runtime Recipes](ForkSafety) — per-runtime wiring for flush and fork
+- [Tracking Control](TrackingControl) — the consent switches

@@ -46,48 +46,48 @@ The Ruby SDK shares the same architecture and bucketing algorithm as the [JavaSc
 
 ## Getting Started
 
-- [How Convert Works](https://github.com/convertcom/ruby-sdk/wiki/how-convert-works)
-- [Architecture Overview](https://github.com/convertcom/ruby-sdk/wiki/architecture-overview)
-- [Data Model Reference](https://github.com/convertcom/ruby-sdk/wiki/data-model)
-- [Quickstart Overview](https://github.com/convertcom/ruby-sdk/wiki/quickstart-overview)
-- [Requirements & Constraints](https://github.com/convertcom/ruby-sdk/wiki/fullstack-constraints)
+- [How Convert Works](how-convert-works)
+- [Architecture Overview](architecture-overview)
+- [Data Model Reference](data-model)
+- [Quickstart Overview](quickstart-overview)
+- [Requirements & Constraints](fullstack-constraints)
 
 ## Ruby SDK
 
-- [Quickstart](https://github.com/convertcom/ruby-sdk/wiki/Quickstart)
-- [Installation](https://github.com/convertcom/ruby-sdk/wiki/Installation)
-- [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization)
-- [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration)
-- [Return Types & Sentinels](https://github.com/convertcom/ruby-sdk/wiki/ReturnTypes)
-- [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples)
-- [Fork Safety & Runtime Recipes](https://github.com/convertcom/ruby-sdk/wiki/ForkSafety)
-- [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl)
+- [Quickstart](Quickstart)
+- [Installation](Installation)
+- [Initialization](Initialization)
+- [Configuration Options](Configuration)
+- [Return Types & Sentinels](ReturnTypes)
+- [Code Examples](CodeExamples)
+- [Fork Safety & Runtime Recipes](ForkSafety)
+- [Tracking Control](TrackingControl)
 
 ## Core Concepts
 
-- [Experiences & Variations](https://github.com/convertcom/ruby-sdk/wiki/experiences-and-variations)
-- [Feature Flags](https://github.com/convertcom/ruby-sdk/wiki/feature-flags)
-- [Bucketing Algorithm](https://github.com/convertcom/ruby-sdk/wiki/bucketing-algorithm)
-- [Rule Evaluation & Targeting](https://github.com/convertcom/ruby-sdk/wiki/rule-evaluation)
-- [Segments](https://github.com/convertcom/ruby-sdk/wiki/segments)
-- [Data Management](https://github.com/convertcom/ruby-sdk/wiki/data-management)
-- [Event System](https://github.com/convertcom/ruby-sdk/wiki/event-system)
-- [API Communication & Tracking](https://github.com/convertcom/ruby-sdk/wiki/api-communication)
+- [Experiences & Variations](experiences-and-variations)
+- [Feature Flags](feature-flags)
+- [Bucketing Algorithm](bucketing-algorithm)
+- [Rule Evaluation & Targeting](rule-evaluation)
+- [Segments](segments)
+- [Data Management](data-management)
+- [Event System](event-system)
+- [API Communication & Tracking](api-communication)
 
 ## How-To Guides
 
-- [Running Experiences](https://github.com/convertcom/ruby-sdk/wiki/running-experiences)
-- [Running Features](https://github.com/convertcom/ruby-sdk/wiki/running-features)
-- [Tracking Conversions](https://github.com/convertcom/ruby-sdk/wiki/tracking-conversions)
-- [Visitor Context & Properties](https://github.com/convertcom/ruby-sdk/wiki/visitor-context)
-- [Persistent DataStore](https://github.com/convertcom/ruby-sdk/wiki/persistent-datastore)
-- [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview)
-- [Mutually Exclusive Experiments](https://github.com/convertcom/ruby-sdk/wiki/mutual-exclusion)
-- [Server-Side Experimentation](https://github.com/convertcom/ruby-sdk/wiki/server-side-experimentation)
-- [From Tracking Script to SDK](https://github.com/convertcom/ruby-sdk/wiki/from-tracking-script-to-sdk)
-- [Direct Tracking Endpoint](https://github.com/convertcom/ruby-sdk/wiki/direct-tracking-endpoint)
-- [Troubleshooting](https://github.com/convertcom/ruby-sdk/wiki/troubleshooting)
+- [Running Experiences](running-experiences)
+- [Running Features](running-features)
+- [Tracking Conversions](tracking-conversions)
+- [Visitor Context & Properties](visitor-context)
+- [Persistent DataStore](persistent-datastore)
+- [QA & Preview](qa-and-preview)
+- [Mutually Exclusive Experiments](mutual-exclusion)
+- [Server-Side Experimentation](server-side-experimentation)
+- [From Tracking Script to SDK](from-tracking-script-to-sdk)
+- [Direct Tracking Endpoint](direct-tracking-endpoint)
+- [Troubleshooting](troubleshooting)
 
 ## Contributing
 
-- [Testing](https://github.com/convertcom/ruby-sdk/wiki/Testing)
+- [Testing](Testing)

@@ -107,6 +107,6 @@ While the architecture is identical across SDKs, there are platform-specific ada
 
 ## Next Steps
 
-- [Data Model Reference](https://github.com/convertcom/ruby-sdk/wiki/data-model) — Entity relationships and field definitions
-- [Experiences & Variations](https://github.com/convertcom/ruby-sdk/wiki/experiences-and-variations) — How A/B tests work
-- [Bucketing Algorithm](https://github.com/convertcom/ruby-sdk/wiki/bucketing-algorithm) — How visitors are assigned to variations
+- [Data Model Reference](data-model) — Entity relationships and field definitions
+- [Experiences & Variations](experiences-and-variations) — How A/B tests work
+- [Bucketing Algorithm](bucketing-algorithm) — How visitors are assigned to variations

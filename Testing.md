@@ -56,7 +56,7 @@ Disable outbound tracking so tests emit no network events. Bucketing, rule evalu
 sdk = ConvertSdk.create(data: config, tracking: false)
 ```
 
-For a single call, use the per-call override: `context.run_experience("key", { enable_tracking: false })`. See [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl).
+For a single call, use the per-call override: `context.run_experience("key", { enable_tracking: false })`. See [Tracking Control](TrackingControl).
 
 ## Capturing log output
 
@@ -88,7 +88,7 @@ sdk  = ConvertSdk.create(
 expect(sink.messages).to include(a_string_matching(/installed direct data config/))
 ```
 
-Passing `sink:` at `create` time captures the **construction-time** lines too. See [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization) and the [TRACE logging](https://github.com/convertcom/ruby-sdk/wiki/ForkSafety) section.
+Passing `sink:` at `create` time captures the **construction-time** lines too. See [Initialization](Initialization) and the [TRACE logging](ForkSafety) section.
 
 ## Config-spec drift control
 
@@ -126,6 +126,6 @@ What the build-time gate is blind to: (a) the spec being wrong vs. reality — i
 
 ## Related pages
 
-- [Initialization](https://github.com/convertcom/ruby-sdk/wiki/Initialization) — direct-data mode and the `sink:` seam
-- [Tracking Control](https://github.com/convertcom/ruby-sdk/wiki/TrackingControl) — disabling tracking
-- [Fork Safety & Runtime Recipes](https://github.com/convertcom/ruby-sdk/wiki/ForkSafety) — TRACE logging and the fork smoke
+- [Initialization](Initialization) — direct-data mode and the `sink:` seam
+- [Tracking Control](TrackingControl) — disabling tracking
+- [Fork Safety & Runtime Recipes](ForkSafety) — TRACE logging and the fork smoke

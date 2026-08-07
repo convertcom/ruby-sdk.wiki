@@ -212,6 +212,6 @@ Passing `sink:` at `create` time (not afterward) is what makes the **constructio
 
 ## Next steps
 
-- [Code Examples](https://github.com/convertcom/ruby-sdk/wiki/CodeExamples) — `flush`, `postfork`, and every method
-- [Configuration Options](https://github.com/convertcom/ruby-sdk/wiki/Configuration) — `data_refresh_interval` / `flush_interval` timer-off mode
-- [Troubleshooting](https://github.com/convertcom/ruby-sdk/wiki/troubleshooting) — the missing-events decision tree
+- [Code Examples](CodeExamples) — `flush`, `postfork`, and every method
+- [Configuration Options](Configuration) — `data_refresh_interval` / `flush_interval` timer-off mode
+- [Troubleshooting](troubleshooting) — the missing-events decision tree
