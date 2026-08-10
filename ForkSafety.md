@@ -1,6 +1,6 @@
 # Fork Safety & Runtime Recipes
 
-Fork safety is the Convert Ruby SDK's flagship guarantee. **Build the client once, let your server fork workers, and events are delivered from every forked worker — with zero fork-handling code in your app.** No `postfork`, no `on_worker_boot` hook required for the common runtimes.
+Fork safety is the Convert Ruby SDK's flagship guarantee. **Build the client once, let your server fork workers, and events are delivered from every forked worker — with zero fork-handling code in your app.** No `postfork`, and no Puma worker-boot hook required for the common runtimes.
 
 This page covers the fork-safety model, then the copy-pasteable wiring recipe for each runtime, the fork/daemon matrix, and TRACE-logging guidance.
 
@@ -55,8 +55,14 @@ end
 # config/puma.rb — automatic fork detection needs NOTHING;
 # the optional belt-and-braces re-arm is one line.
 preload_app!
-on_worker_boot { CONVERT_SDK.postfork }   # OPTIONAL — the SDK detects the fork automatically
+before_worker_boot { CONVERT_SDK.postfork }   # OPTIONAL — the SDK detects the fork automatically
 ```
+
+> **The hook was renamed.** Current Puma calls it `before_worker_boot`; older Puma called it
+> `on_worker_boot`. Use whichever your Puma understands — and note that this line is optional in
+> both cases, so a rename cannot break a Convert integration that took the default advice and
+> wrote no fork-handling code at all. The bundled Rails demo (`demo/rails/config/puma.rb`)
+> deliberately defines neither, which is what the release-blocking fork smoke test exercises.
 
 ## Recipe: Unicorn / Passenger
 
