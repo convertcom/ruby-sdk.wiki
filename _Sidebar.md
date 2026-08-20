@@ -41,6 +41,7 @@
 - [From Tracking Script to SDK](https://github.com/convertcom/ruby-sdk/wiki/from-tracking-script-to-sdk)
 - [QA & Preview](https://github.com/convertcom/ruby-sdk/wiki/qa-and-preview)
 - [Mutually Exclusive Experiments](https://github.com/convertcom/ruby-sdk/wiki/mutual-exclusion)
+- [Split URL Tests](https://github.com/convertcom/ruby-sdk/wiki/split-url-testing)
 
 **Contributing**
 
