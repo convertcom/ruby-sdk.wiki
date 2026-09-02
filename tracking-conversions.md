@@ -55,7 +55,7 @@ context.track_conversion("purchase-completed", goal_data: {
 })
 ```
 
-When `conversionData` is present, the SDK sends **two events**: a conversion event and a transaction event containing the goal data.
+When `conversionData` is present, the SDK sends **two events**: a conversion event and a transaction event containing the goal data. `transactionId` identifies that transaction event and belongs to it alone — it carries no meaning on the conversion event, and is only ever read from the transaction event.
 
 ## Force Multiple Transactions
 
