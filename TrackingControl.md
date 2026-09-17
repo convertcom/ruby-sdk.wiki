@@ -39,6 +39,15 @@ context.run_experiences({ enable_tracking: false })
 
 When `enable_tracking: false`, bucketing, sticky persistence, audience rules, and the internal `bucketing` **lifecycle** event still fire — only the **outbound** enqueue is skipped (a `debug` line records the suppression: `tracking suppressed for call`). Absent or any non-`false` value leaves tracking on; only an explicit `false` suppresses.
 
+**On `run_feature` and `run_features` the key is accepted and inert.** The feature entry points
+enqueue no bucketing event at all, so there is nothing for `enable_tracking` to suppress or enable
+there. Passing it is harmless and changes nothing a caller can observe. The two controls the feature
+calls do honour are `experience_keys` and `type_casting` — see [Code Examples](CodeExamples).
+
+That `false`-only convention is shared by every reserved boolean key in the hash. `type_casting:
+false` is the one value that turns casting off on a feature call. Any other value, `nil` included,
+leaves casting on.
+
 > Neither tracking switch touches the `bucketing` **lifecycle event** — it is decisioning observability, not tracking, so a host listener can react to the decision even under consent denial. Only the outbound **enqueue** is gated by the tracking switches. (An active preview is the one thing that *does* silence the lifecycle event — see below.)
 
 ## How the two combine — global-off always wins
