@@ -88,7 +88,17 @@ if feature.status == ConvertSdk::FeatureStatus::ENABLED
 else
   render_legacy_checkout
 end
+
+# narrow which experiences may carry the feature, and read raw stored values
+feature = context.run_feature("new-checkout", {
+  experience_keys: ["checkout-test"],
+  type_casting: false
+})
 ```
+
+`experience_keys` limits which experiences the call may bucket at all. An empty array means no
+filter, not no experiences, and an unknown key is skipped rather than raised. `type_casting: false`
+returns each variable as the config stores it. Only the literal `false` disables casting.
 
 ## Evaluate all features
 
@@ -98,6 +108,9 @@ end
 context.run_features.each do |feature|
   toggle(feature.key, on: feature.status == ConvertSdk::FeatureStatus::ENABLED)
 end
+
+# the same two controls apply
+context.run_features({ experience_keys: ["checkout-test"], type_casting: false })
 ```
 
 ## Track a conversion
@@ -139,6 +152,9 @@ Pass `enable_tracking: false` in the per-call attributes hash to evaluate but **
 variation = context.run_experience("homepage-test", { enable_tracking: false })
 context.run_experiences({ enable_tracking: false })
 ```
+
+This applies to the experience calls. `run_feature` and `run_features` enqueue no bucketing event at
+all, so they accept `enable_tracking` and it changes nothing.
 
 The global `tracking: false` config switch always wins over a per-call `true`. See [Tracking Control](TrackingControl).
 
