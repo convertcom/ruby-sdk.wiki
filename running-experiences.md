@@ -68,6 +68,8 @@ Every context method that runs experiences or features accepts an optional attri
 | `enableTracking` | boolean | Whether to track bucketing events immediately (default: `true`) |
 | `environment` | string | Override environment for this call |
 
+See [creating a user context](visitor-context) for the full attributes reference.
+
 ## BucketedVariation
 
 The object returned when a visitor is successfully bucketed into an experience variation.

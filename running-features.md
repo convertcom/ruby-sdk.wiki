@@ -9,12 +9,20 @@ Returns a single feature's status and variable values for the current visitor.
 ```ruby Ruby
 feature = context.run_feature("feature-key")
 
-# With attributes (visitor properties are flat top-level keys). Note: this Ruby
-# surface always resolves across all experiences — the experienceKeys filter and
-# typeCasting flag are not part of it.
+# With attributes (visitor properties are flat top-level keys):
 feature = context.run_feature("feature-key", {
   role: "admin",
   location_properties: { url: "/settings" }
+})
+
+# enable_tracking is accepted here too, but is inert: run_feature enqueues no
+# bucketing event at all, so there's nothing for it to suppress or enable.
+
+# Limit evaluation to specific experiences, and skip the variable type cast
+# (type_casting: false returns each variable as config stores it):
+feature = context.run_feature("feature-key", {
+  experience_keys: ["specific-experience-key"],
+  type_casting: false
 })
 ```
 
@@ -39,13 +47,24 @@ features = context.run_features({
   tier: "premium",
   location_properties: { url: "/dashboard" }
 })
+
+# enable_tracking is accepted here too, but is inert: run_features enqueues no
+# bucketing event at all, so there's nothing for it to suppress or enable.
+
+# Limit evaluation to specific experiences, and skip the variable type cast:
+features = context.run_features({
+  experience_keys: ["specific-experience-key"],
+  type_casting: false
+})
 ```
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| attributes | object | No | Bucketing attributes (see [creating a user context](visitor-context) for the full attributes reference), plus `typeCasting` (boolean, default: `true`) |
+| attributes | object | No | Bucketing attributes (see [creating a user context](visitor-context) for the full attributes reference), plus: |
+| | | | `typeCasting` (boolean) -- auto-convert values to the variable's defined type (default: `true`) |
+| | | | `experienceKeys` (string[]) -- limit evaluation to specific experiences only |
 
 **Returns:** An array of `BucketedFeature` objects.
 

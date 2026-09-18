@@ -29,8 +29,9 @@ Every context method that runs experiences or features accepts an optional attri
 
 ```ruby Ruby
 # Visitor properties are flat top-level keys; location_properties, environment,
-# and enable_tracking are the reserved keys. (There is no inline
-# updateVisitorProperties flag — use update_visitor_properties below to persist.)
+# and enable_tracking are the reserved keys here — experience_keys and type_casting
+# are reserved too, but honoured only on run_feature/run_features. (There is no
+# inline updateVisitorProperties flag — use update_visitor_properties below to persist.)
 variation = context.run_experience("experience-key", {
   plan: "pro",
   location_properties: { url: "/pricing" },
