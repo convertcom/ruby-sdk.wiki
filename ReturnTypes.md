@@ -108,6 +108,8 @@ ConvertSdk::BucketedFeature.new(
 
 - `#error?` — always `false`.
 
+`variables` holds each of the feature's variables cast to its declared type (`string`, `boolean`, `integer`, `float`, `json`). A per-call `type_casting: false` on `run_feature` / `run_features` returns the same map with every value exactly as the config stores it instead — see [Code Examples](CodeExamples). A **DISABLED** `BucketedFeature` carries no variable map at all: `variables` is `nil`.
+
 A feature miss is **not** a sentinel — it is a frozen **DISABLED** `BucketedFeature`. Branch on `#status`:
 
 ```ruby

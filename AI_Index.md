@@ -28,9 +28,9 @@ This wiki contains two types of pages:
 | [Initialization](Initialization) | `ConvertSdk.create` module factory, fetch vs direct-data mode, the `ready` event, optional `sink` |
 | [Configuration Options](Configuration) | Full config-option reference (tracking, batch size, flush/refresh intervals, timeouts, RedisStore, `cache_level`, `debug_token`) |
 | [Return Types & Sentinels](ReturnTypes) | Frozen `BucketedVariation`/`BucketedFeature`, the sentinel contract (`RuleError`, `BucketingError`), `FeatureStatus`/`GoalDataKey` enums, `case variation&.key` |
-| [Code Examples](CodeExamples) | Complete Ruby examples for every SDK method |
+| [Code Examples](CodeExamples) | Complete Ruby examples for every SDK method; the six reserved per-call keys (`experience_keys`, `type_casting`, `enable_tracking`, `location_properties`, `environment`, `ruleData`) and the two that only look like controls |
 | [Fork Safety & Runtime Recipes](ForkSafety) | Zero-config fork survival; Puma cluster / Unicorn / Passenger / Sidekiq / AWS Lambda / plain CLI wiring; `postfork`, the fork/daemon matrix |
-| [Tracking Control](TrackingControl) | Consent: the global tracking switch, the per-call `enable_tracking` override, and preview's zero-trace suppression |
+| [Tracking Control](TrackingControl) | Consent: the global tracking switch, the per-call `enable_tracking` override (per-call hash only — a context-level one is inert), why `enable_storage` is not a switch, and preview's zero-trace suppression |
 
 ## Core Concepts (Shared)
 
@@ -78,6 +78,7 @@ This wiki contains two types of pages:
 | Return types | Frozen `BucketedVariation`/`BucketedFeature`; misses are sentinels (`RuleError`/`BucketingError`) with `nil` `#key` — never exceptions |
 | Naming | snake_case public API; camelCase wire payload (translated only at Config inbound + ApiManager outbound) |
 | QA / preview | `Context#set_preview` is **synchronous** — no async/await equivalent; the on-demand fetch for an experience missing from the installed config is memoized process-wide for 60s. `ConvertSdk.parse_preview_param` returns a 2-element `String` Array (not JS's `{experienceId, variationId}` object) or `nil` |
+| Per-call feature controls | `run_feature`/`run_features` accept `experience_keys` (narrow the experiences decided, and so the sticky assignments committed) and `type_casting`. Accepted parity break: only the boolean `false` disables casting — `type_casting: nil` leaves it **on**, where the JS key-presence rule would disable it |
 | Typing | RBS signatures + `steep check`; CRuby 3.1–3.4 + JRuby |
 
 ## Public API Surface (entry points)

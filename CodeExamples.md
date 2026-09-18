@@ -96,9 +96,20 @@ feature = context.run_feature("new-checkout", {
 })
 ```
 
-`experience_keys` limits which experiences the call may bucket at all. An empty array means no
-filter, not no experiences, and an unknown key is skipped rather than raised. `type_casting: false`
-returns each variable as the config stores it. Only the literal `false` disables casting.
+`experience_keys` limits which experiences the call may bucket at all — and therefore which sticky
+variation assignments the read commits: an unnarrowed feature read commits one for every configured
+experience. Matching is **exact**, so a key that merely prefixes a configured key does not match. An
+empty array means no filter, not no experiences; an unknown key is skipped rather than raised, and a
+filter that matches nothing decides nothing (every declared feature comes back DISABLED). Elements
+may be symbols. A value that is not an `Array` — a bare `String`, a `Hash`, an `Integer` — is
+ignored with a `warn` naming `experience_keys`, and the call proceeds unfiltered; an explicit `nil`
+is absence and warns nothing.
+
+`type_casting: false` returns each variable as the config stores it. Only the literal `false`
+disables casting — `nil`, `"false"`, `0` and `true` all leave it on. It changes the variable map and
+nothing else: the same experiences are decided, the same variation resolved and the same sticky
+assignment committed either way, and a variable with no declared type still logs the
+`variable type not found` warn.
 
 ## Evaluate all features
 
@@ -112,6 +123,38 @@ end
 # the same two controls apply
 context.run_features({ experience_keys: ["checkout-test"], type_casting: false })
 ```
+
+## The reserved per-call keys
+
+Every decision entry point takes the same per-call hash. Whatever you put in it is merged over the
+context's attributes (per-call wins) and becomes the visitor properties audience rules match
+against. Six keys are additionally read as **controls**; `ConvertSdk::Context::RESERVED_KEYS`
+enumerates them, and the translation into the decision engine is built from that enumeration rather
+than from a hand-written list.
+
+| Reserved key | Where it applies | What it does |
+|---|---|---|
+| `location_properties` | every decision entry point | supplies the location-matching properties (location matching never falls back to the visitor properties) |
+| `environment` | every decision entry point | supplies the environment the environment-match step reads |
+| `enable_tracking` | honoured on `run_experience` / `run_experiences`; accepted and inert on `run_feature` / `run_features` | `false` skips the outbound event enqueue |
+| `experience_keys` | `run_feature` / `run_features` only | narrows which experiences the read decides |
+| `type_casting` | `run_feature` / `run_features` only | `false` returns variables as the config stores them |
+| `ruleData` | `run_custom_segments` only | merged over the visitor properties the segment rules match — the one camelCase key on a snake_case surface |
+
+All six accept a symbol or a string key. They differ in *where* they are read from, and in one case
+that is observable: `location_properties` and `environment` are read from the **merged** map, so
+setting either on `create_context` reaches the engine even with no per-call hash at all. The other
+four are read from the **raw per-call hash only** — so an `enable_tracking: false` passed as a
+`create_context` attribute is inert and tracking stays on; only a per-call one suppresses.
+`run_custom_segments` reads `ruleData` and nothing else out of its hash.
+
+**Two keys that look like controls are not.** `enable_storage` and `update_visitor_properties` are
+engine-readable names the per-call hash deliberately never lifts: passing `enable_storage: false`
+does not stop the sticky StoreData write (`Context#set_preview` is the only thing that gates it),
+and an `update_visitor_properties` entry is not a call to the method of that name. Both are merged
+into the visitor properties like any other attribute, where they match no control — and where an
+audience rule could legitimately match on them. `features` is not reserved either: a per-call
+`features` key is an ordinary visitor property, and `run_features` keeps its DISABLED padding.
 
 ## Track a conversion
 
@@ -154,7 +197,9 @@ context.run_experiences({ enable_tracking: false })
 ```
 
 This applies to the experience calls. `run_feature` and `run_features` enqueue no bucketing event at
-all, so they accept `enable_tracking` and it changes nothing.
+all, so they accept `enable_tracking` and it changes nothing. The inertness runs both ways:
+`run_experience` and `run_experiences` accept `experience_keys` and `type_casting` and decide
+exactly as if they were absent.
 
 The global `tracking: false` config switch always wins over a per-call `true`. See [Tracking Control](TrackingControl).
 

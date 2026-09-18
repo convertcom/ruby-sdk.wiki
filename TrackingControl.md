@@ -39,14 +39,25 @@ context.run_experiences({ enable_tracking: false })
 
 When `enable_tracking: false`, bucketing, sticky persistence, audience rules, and the internal `bucketing` **lifecycle** event still fire — only the **outbound** enqueue is skipped (a `debug` line records the suppression: `tracking suppressed for call`). Absent or any non-`false` value leaves tracking on; only an explicit `false` suppresses.
 
+The key is read out of the **per-call hash only**. An `enable_tracking: false` handed to
+`create_context` is an ordinary visitor attribute and is inert — tracking stays on. Put it on the
+call you want silent, not on the context.
+
 **On `run_feature` and `run_features` the key is accepted and inert.** The feature entry points
 enqueue no bucketing event at all, so there is nothing for `enable_tracking` to suppress or enable
 there. Passing it is harmless and changes nothing a caller can observe. The two controls the feature
-calls do honour are `experience_keys` and `type_casting` — see [Code Examples](CodeExamples).
+calls do honour are `experience_keys` and `type_casting` — see [Code Examples](CodeExamples) — and
+the inertness runs both ways: `run_experience` and `run_experiences` accept those two and decide
+exactly as if they were absent.
 
 That `false`-only convention is shared by every reserved boolean key in the hash. `type_casting:
 false` is the one value that turns casting off on a feature call. Any other value, `nil` included,
 leaves casting on.
+
+**`enable_storage` is not a third switch.** It reads like one, but the per-call hash never lifts it:
+a caller passing `enable_storage: false` does not stop the sticky StoreData write. Persistence is
+gated by an active preview alone (below). An `update_visitor_properties` entry in the hash is inert
+in the same way. Both are merged into the visitor properties like any other attribute.
 
 > Neither tracking switch touches the `bucketing` **lifecycle event** — it is decisioning observability, not tracking, so a host listener can react to the decision even under consent denial. Only the outbound **enqueue** is gated by the tracking switches. (An active preview is the one thing that *does* silence the lifecycle event — see below.)
 
