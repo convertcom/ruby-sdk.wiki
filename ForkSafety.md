@@ -214,6 +214,7 @@ Passing `sink:` at `create` time (not afterward) is what makes the **constructio
 | Line fragment | What it tells you |
 |---|---|
 | `installed direct data config` / `installed fetched config` | Config loaded successfully (the SDK is `ready`). |
+| `config fetch failed (status …); retrying (attempt … of 3)` | A config fetch failed with a network error or timeout (`status 0`) or a 5xx. The SDK makes up to three attempts, 0.1 s and then 0.3 s apart — at construction and on a refresh alike. A 4xx is never retried. A following `installed fetched config` (or `refreshed config installed`, on a refresh) means the retry recovered. |
 | `config fetch failed (status …); continuing without config` | The fetch failed; the client is running config-less and decisions will miss. |
 | `run_at_exit_flush: registering process exiting, flushing` | The PID-guarded `at_exit` flush fired on normal exit. |
 | `run_at_exit_flush: suppressed in forked child (pid mismatch)` | A forked child correctly did **not** double-flush the parent's queue. |

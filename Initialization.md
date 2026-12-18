@@ -29,6 +29,10 @@ CONVERT_SDK = ConvertSdk.create(
 
 A **failed** fetch never raises — it is logged at `warn` and the client is constructed **without** config (degrade-gracefully). It may fall back to a non-stale cached entry from the store (meaningful across processes with a shared `RedisStore`) — **except** when a `debug_token:` is configured, which makes the fetch always-live and skips that fallback entirely. See [Configuration Options](Configuration).
 
+Before a fetch counts as failed, `create` retries a **transient** failure. A network error, a timeout or a 5xx response gets up to three attempts, 0.1 s and then 0.3 s apart. A `warn` line precedes each retry (`config fetch failed (status …); retrying (attempt … of 3)`). A 4xx, or a 2xx whose body is not a JSON object, fails at once. Each attempt carries the full `open_timeout` / `read_timeout`, so an endpoint that times out every time holds `create` for three timeouts plus 0.4 s.
+
+The config refresh retries the same way, on the background timer and in timer-off mode (`data_refresh_interval: nil`). In timer-off mode the refresh runs inside the `Context` call that finds the config stale, so that call waits for the retries. A refresh that still fails keeps serving the current config and logs `refresh failed, serving cached config`. The on-demand fetch behind `Context#set_preview` makes one attempt only.
+
 ### Direct-data mode — `data:`
 
 Pass a pre-fetched config object and **no** network fetch happens — the inline object is normalised to string keys and installed straight away. This is the single network-free path, ideal for tests and advanced setups:
